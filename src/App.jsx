@@ -1,43 +1,45 @@
 import { useState, useEffect } from "react";
 
-export default function UserList() {
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+export default function AutoCounter() {
+  const [count, setCount] = useState(0);
+  const [running, setRunning] = useState(true);
 
-  // Fetch users when the component mounts
+  // Auto increment when running
   useEffect(() => {
-    fetch("https://jsonplaceholder.typicode.com/users")
-      .then((res) => res.json())
-      .then((data) => {
-        setUsers(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Error fetching users:", err);
-        setLoading(false);
-      });
-  }, []);
+    if (!running) return; // stop if paused
+
+    const interval = setInterval(() => {
+      setCount((prev) => prev + 1);
+    }, 1000);
+
+    return () => clearInterval(interval); // cleanup
+  }, [running]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-6">
-      <h1 className="text-3xl font-bold mb-4">User List</h1>
+      <h1 className="text-3xl font-bold mb-4">Auto Counter</h1>
+      <p className="text-xl mb-6">Count: {count}</p>
 
-      {loading ? (
-        <p className="text-lg">Loading users...</p>
-      ) : (
-        <ul className="bg-white shadow-md rounded-2xl p-6 w-full max-w-lg">
-          {users.map((user) => (
-            <li
-              key={user.id}
-              className="p-3 border-b last:border-none hover:bg-gray-50 transition"
-            >
-              <p className="font-semibold">{user.name}</p>
-              <p className="text-sm text-gray-600">{user.email}</p>
-              <p className="text-sm text-gray-500">{user.company.name}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="flex gap-4">
+        <button
+          onClick={() => setRunning(true)}
+          className="px-4 py-2 bg-green-500 text-white rounded-2xl shadow-md hover:bg-green-600"
+        >
+          Start
+        </button>
+        <button
+          onClick={() => setRunning(false)}
+          className="px-4 py-2 bg-red-500 text-white rounded-2xl shadow-md hover:bg-red-600"
+        >
+          Pause
+        </button>
+        <button
+          onClick={() => setCount(0)}
+          className="px-4 py-2 bg-blue-500 text-white rounded-2xl shadow-md hover:bg-blue-600"
+        >
+          Reset
+        </button>
+      </div>
     </div>
   );
 }

@@ -1,31 +1,43 @@
 import { useState, useEffect } from "react";
 
-export default function CounterWithTitle() {
-  const [count, setCount] = useState(0);
+export default function UserList() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Update document title whenever count changes
+  // Fetch users when the component mounts
   useEffect(() => {
-    document.title = `Count: ${count}`;
-  }, [count]);
+    fetch("https://jsonplaceholder.typicode.com/users")
+      .then((res) => res.json())
+      .then((data) => {
+        setUsers(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Error fetching users:", err);
+        setLoading(false);
+      });
+  }, []);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-6">
-      <h1 className="text-3xl font-bold mb-4">Counter with Title Update</h1>
-      <p className="text-xl mb-6">Current count: {count}</p>
-      <div className="flex gap-4">
-        <button
-          onClick={() => setCount(count - 1)}
-          className="px-4 py-2 bg-red-500 text-white rounded-2xl shadow-md hover:bg-red-600"
-        >
-          Decrement
-        </button>
-        <button
-          onClick={() => setCount(count + 1)}
-          className="px-4 py-2 bg-green-500 text-white rounded-2xl shadow-md hover:bg-green-600"
-        >
-          Increment
-        </button>
-      </div>
+      <h1 className="text-3xl font-bold mb-4">User List</h1>
+
+      {loading ? (
+        <p className="text-lg">Loading users...</p>
+      ) : (
+        <ul className="bg-white shadow-md rounded-2xl p-6 w-full max-w-lg">
+          {users.map((user) => (
+            <li
+              key={user.id}
+              className="p-3 border-b last:border-none hover:bg-gray-50 transition"
+            >
+              <p className="font-semibold">{user.name}</p>
+              <p className="text-sm text-gray-600">{user.email}</p>
+              <p className="text-sm text-gray-500">{user.company.name}</p>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
